@@ -66,3 +66,16 @@ test('пробелы отклоняются, правильный текст и 
     await submit.click();
     await expect(result.locator('strong')).toHaveText(['Пример', '0']);
 });
+
+test('при отправке по Enter пустое число не превращается в ноль', async ({
+    page,
+}) => {
+    const { text, number, result } = form(page);
+    await text.fill('Пример');
+    await number.clear();
+    await number.press('Enter');
+
+    await expect(number).toHaveAccessibleDescription(/\S/);
+    await expect(text).toHaveAttribute('aria-invalid', 'false');
+    await expect(result).toHaveCount(0);
+});
