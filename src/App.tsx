@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type PropsWithChildren } from 'react';
 import { Formik, Form } from 'formik';
 import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
@@ -36,17 +36,21 @@ const schema = z.object({
 
 type Values = { text?: string; number?: number };
 const values: Values = { number: -1 };
+const initialValues = { text: values.text, number: values.number };
 
-export default function App() {
+export default function App({ children }: PropsWithChildren) {
     const [submitted, setSubmitted] = useState<Values | null>(null);
     return (
         <Page>
             <Title>Пример формы</Title>
             <p>Введите текст и число.</p>
             <Formik
-                initialValues={values}
+                initialValues={initialValues}
                 validate={toFormikValidate(schema)}
-                onSubmit={(values) => setSubmitted(values)}
+                onSubmit={(values, { setSubmitting }) => {
+                    setSubmitted(values);
+                    setSubmitting(false);
+                }}
             >
                 <StyledForm noValidate>
                     <FormikTextField name='text' label='Текст' fullWidth />
@@ -54,6 +58,7 @@ export default function App() {
                     <Button type='submit' variant='contained'>
                         Отправить
                     </Button>
+                    {children}
                 </StyledForm>
             </Formik>
             {submitted && (
